@@ -1,0 +1,156 @@
+---
+import { posters } from '../data/site';
+
+const serializedPosters = posters.map((p) => ({
+  src: p.image.src,
+  alt: p.alt,
+  title: p.title,
+  subtitle: p.subtitle,
+  description: p.description,
+  medium: p.medium,
+  year: p.year,
+}));
+const firstPoster = posters[0];
+---
+<dialog id="posterLightbox" class="poster-lightbox" aria-labelledby="lbTitle" aria-modal="true">
+  <div class="poster-lightbox__inner">
+    <div class="poster-lightbox__stage">
+      <img
+        id="lbImg"
+        src={firstPoster.image.src}
+        alt={firstPoster.alt}
+        width={990}
+        height={1400}
+        loading="lazy"
+      />
+    </div>
+
+    <div class="poster-lightbox__info">
+      <div class="poster-lightbox__top">
+        <span id="lbCounter" class="poster-lightbox__counter tabular">01 / {String(posters.length).padStart(2, '0')}</span>
+        <button type="button" id="lbClose" class="lb-icon-btn" aria-label="Close poster view">
+          Close &times;
+        </button>
+      </div>
+
+      <div class="poster-lightbox__copy">
+        <span id="lbSubtitle" class="poster-lightbox__subtitle">{firstPoster.subtitle}</span>
+        <h2 id="lbTitle" class="serif-sub">{firstPoster.title}</h2>
+        <p id="lbDesc" class="poster-lightbox__desc">{firstPoster.description}</p>
+        <p id="lbMeta" class="poster-lightbox__meta tabular">{firstPoster.medium} &middot; {firstPoster.year}</p>
+      </div>
+
+      <div class="poster-lightbox__nav">
+        <button type="button" id="lbPrev" class="btn-proof">
+          <span class="btn-proof__fill" aria-hidden="true"></span>
+          <span aria-hidden="true">&#8592;</span>
+          <span>Previous</span>
+        </button>
+        <button type="button" id="lbNext" class="btn-proof btn-proof--accent">
+          <span class="btn-proof__fill" aria-hidden="true"></span>
+          <span>Next</span>
+          <span aria-hidden="true">&#8594;</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<script id="posterData" type="application/json" set:html={JSON.stringify(serializedPosters)} />
+
+<script>
+  type PosterItem = {
+    src: string;
+    alt: string;
+    title: string;
+    subtitle: string;
+    description: string;
+    medium: string;
+    year: number;
+  };
+
+  let activeIndex = 0;
+  let lastTrigger: HTMLElement | null = null;
+
+  function getItems(): PosterItem[] {
+    const raw = document.getElementById('posterData')?.textContent;
+    if (!raw) return [];
+    try {
+      return JSON.parse(raw) as PosterItem[];
+    } catch {
+      return [];
+    }
+  }
+
+  function renderPoster(index: number) {
+    const items = getItems();
+    if (!items.length) return;
+    activeIndex = (index + items.length) % items.length;
+    const item = items[activeIndex];
+    const img = document.getElementById('lbImg') as HTMLImageElement | null;
+    const counter = document.getElementById('lbCounter');
+    const subtitle = document.getElementById('lbSubtitle');
+    const title = document.getElementById('lbTitle');
+    const desc = document.getElementById('lbDesc');
+    const meta = document.getElementById('lbMeta');
+
+    if (img) {
+      img.src = item.src;
+      img.alt = item.alt;
+    }
+    if (counter) counter.textContent = `${String(activeIndex + 1).padStart(2, '0')} / ${String(items.length).padStart(2, '0')}`;
+    if (subtitle) subtitle.textContent = item.subtitle;
+    if (title) title.textContent = item.title;
+    if (desc) desc.textContent = item.description;
+    if (meta) meta.textContent = `${item.medium} · ${item.year}`;
+  }
+
+  function bindGlobalLightbox() {
+    if ((window as unknown as { __posterLbBound?: boolean }).__posterLbBound) return;
+    (window as unknown as { __posterLbBound?: boolean }).__posterLbBound = true;
+
+    document.addEventListener('click', (e) => {
+      const target = e.target as HTMLElement | null;
+      const dialog = document.getElementById('posterLightbox') as HTMLDialogElement | null;
+      if (!target || !dialog) return;
+
+      const trigger = target.closest<HTMLElement>('[data-poster-index]');
+      if (trigger) {
+        lastTrigger = trigger;
+        renderPoster(Number(trigger.dataset.posterIndex ?? 0));
+        if (!dialog.open) dialog.showModal();
+        return;
+      }
+
+      if (target.closest('#lbClose')) {
+        dialog.close();
+        lastTrigger?.focus();
+        return;
+      }
+      if (target.closest('#lbPrev')) {
+        renderPoster(activeIndex - 1);
+        return;
+      }
+      if (target.closest('#lbNext')) {
+        renderPoster(activeIndex + 1);
+        return;
+      }
+      if (target === dialog) {
+        dialog.close();
+        lastTrigger?.focus();
+      }
+    });
+
+    window.addEventListener('keydown', (e) => {
+      const dialog = document.getElementById('posterLightbox') as HTMLDialogElement | null;
+      if (!dialog?.open) return;
+      if (e.key === 'ArrowLeft') renderPoster(activeIndex - 1);
+      if (e.key === 'ArrowRight') renderPoster(activeIndex + 1);
+      if (e.key === 'Escape') {
+        requestAnimationFrame(() => lastTrigger?.focus());
+      }
+    });
+  }
+
+  bindGlobalLightbox();
+</script>

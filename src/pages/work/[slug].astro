@@ -1,0 +1,321 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import { projects, type Project } from '../../data/site';
+
+export function getStaticPaths() {
+  return projects.map((project, index) => ({
+    params: { slug: project.slug },
+    props: {
+      project,
+      nextProject: projects[(index + 1) % projects.length],
+    },
+  }));
+}
+
+interface Props {
+  project: Project;
+  nextProject: Project;
+}
+
+const { project, nextProject } = Astro.props;
+---
+<Base title={project.title} description={project.summary}>
+  <article class="case-article">
+    <section class="case-hero container">
+      <a href="/#work" class="inline-link case-back">All selected works</a>
+
+      <div class="case-hero__grid">
+        <div class="case-hero__meta">
+          <h1 class="serif-lead" data-split="lines" data-intro>{project.title}</h1>
+          <p class="case-summary" data-reveal="up" data-intro data-delay="0.1">{project.summary}</p>
+
+          <dl class="case-facts" data-reveal="up" data-intro data-delay="0.16">
+            <div class="case-fact">
+              <dt>Year</dt>
+              <dd class="tabular">{project.year}</dd>
+            </div>
+            <div class="case-fact">
+              <dt>Category</dt>
+              <dd>{project.category}</dd>
+            </div>
+            <div class="case-fact">
+              <dt>Role</dt>
+              <dd>{project.role.join(', ')}</dd>
+            </div>
+            <div class="case-fact">
+              <dt>Tools</dt>
+              <dd>{project.stack.join(', ')}</dd>
+            </div>
+          </dl>
+
+          {project.repoUrl && (
+            <div class="case-repo" data-reveal="up" data-intro data-delay="0.22">
+              <a
+                href={project.repoUrl}
+                class="btn-proof btn-proof--accent"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span class="btn-proof__fill" aria-hidden="true"></span>
+                <span>View on GitHub</span>
+                <span class="btn-proof__arrow" aria-hidden="true">&#8599;</span>
+              </a>
+            </div>
+          )}
+        </div>
+
+        <div class="case-visual">
+          <figure class="case-media">
+            <Image
+              src={project.coverImage}
+              alt={project.coverAlt}
+              width={1280}
+              height={800}
+              loading="eager"
+              fetchpriority="high"
+            />
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="case-body container">
+      <div class="case-body__grid">
+        <aside class="case-highlights" data-reveal="up">
+          <h2>Key Highlights</h2>
+          <ul>
+            {project.highlights.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </aside>
+
+        <div class="case-chapters">
+          {project.body.map((section) => (
+            <section class="case-chapter" data-reveal="up">
+              <h2>{section.heading}</h2>
+              <p>{section.text}</p>
+            </section>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="case-next container">
+      <span class="case-next__label">Next project</span>
+      <a href={`/work/${nextProject.slug}/`} class="case-next__link">
+        <span class="display-section">{nextProject.title}</span>
+        <span class="case-next__arrow" aria-hidden="true">&#8599;</span>
+      </a>
+
+      <nav class="case-index" aria-label="All projects">
+        <span class="case-index__label">All projects</span>
+        <ul class="case-index__list">
+          {projects.map((p, idx) => (
+            <li>
+              <a
+                href={`/work/${p.slug}/`}
+                class="case-index__item"
+                aria-current={p.slug === project.slug ? 'page' : undefined}
+              >
+                <span class="case-index__num tabular">{String(idx + 1).padStart(2, '0')}</span>
+                <span class="case-index__title">{p.title}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </section>
+  </article>
+</Base>
+
+<style>
+  .case-hero {
+    padding-block: clamp(2rem, 4vw, 3.5rem) clamp(3.5rem, 6vw, 5.5rem);
+    border-bottom: 1px solid var(--c-line);
+  }
+  .case-back {
+    margin-bottom: 1.5rem;
+    font-size: var(--t-s);
+    font-weight: 600;
+  }
+  .case-hero__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 38.2fr) minmax(0, 61.8fr);
+    gap: var(--gutter);
+    align-items: start;
+  }
+  .case-summary {
+    margin-top: 1.25rem;
+    color: var(--c-muted);
+    max-width: 44ch;
+  }
+  .case-facts {
+    display: grid;
+    gap: 0.9rem;
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--c-line);
+  }
+  .case-fact {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    gap: 1rem;
+    font-size: var(--t-s);
+  }
+  .case-fact dt {
+    color: var(--c-muted);
+    font-weight: 600;
+  }
+  .case-repo {
+    margin-top: 1.8rem;
+  }
+  .case-media {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    border: 1px solid var(--c-line-strong);
+    border-radius: var(--radius);
+    background: var(--c-bg-alt);
+    overflow: hidden;
+  }
+  .case-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+  }
+  .case-body {
+    padding-block: clamp(3.5rem, 6vw, 6.5rem);
+    border-bottom: 1px solid var(--c-line);
+  }
+  .case-body__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 38.2fr) minmax(0, 61.8fr);
+    gap: var(--gutter);
+    align-items: start;
+  }
+  .case-highlights h2,
+  .case-chapter h2 {
+    font-family: var(--f-serif);
+    font-size: var(--t-l);
+    line-height: 1.1;
+    margin-bottom: 1rem;
+  }
+  .case-highlights ul {
+    padding-left: 1.15rem;
+    display: grid;
+    gap: 0.8rem;
+    color: var(--c-muted);
+    font-size: var(--t-s);
+    max-width: 42ch;
+  }
+  .case-chapters {
+    display: grid;
+    gap: 2.5rem;
+  }
+  .case-chapter p {
+    max-width: 58ch;
+    color: var(--c-fg);
+  }
+  .case-next {
+    padding-block: clamp(3.5rem, 6vw, 6rem);
+  }
+  .case-next__label {
+    display: block;
+    font-size: var(--t-xs);
+    color: var(--c-muted);
+    margin-bottom: 0.75rem;
+  }
+  .case-next__link {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 2rem;
+    padding: 1.75rem 2rem;
+    border: 1px solid var(--c-line);
+    border-radius: var(--radius);
+    background: var(--c-bg-alt);
+    transition: border-color 0.3s ease, background-color 0.3s ease, transform 0.35s cubic-bezier(0.165, 0.84, 0.44, 1);
+  }
+  .case-next__arrow {
+    font-size: 2rem;
+    color: var(--c-accent-bright);
+    transition: transform 0.35s cubic-bezier(0.165, 0.84, 0.44, 1);
+  }
+  @media (hover: hover) {
+    .case-next__link:hover {
+      border-color: var(--c-accent);
+      background: var(--c-surface);
+      transform: translateY(-2px);
+    }
+    .case-next__link:hover .case-next__arrow {
+      transform: translate(5px, -5px);
+    }
+  }
+  .case-index {
+    margin-top: clamp(2.5rem, 4.5vw, 3.5rem);
+    padding-top: 2rem;
+    border-top: 1px solid var(--c-line);
+  }
+  .case-index__label {
+    display: block;
+    font-size: var(--t-xs);
+    color: var(--c-muted);
+    margin-bottom: 1rem;
+  }
+  .case-index__list {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+  .case-index__item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 46px;
+    padding: 0.65rem 0.9rem;
+    border: 1px solid var(--c-line);
+    border-radius: var(--radius);
+    background: var(--c-bg);
+    font-size: var(--t-s);
+    transition: border-color 0.25s ease, background-color 0.25s ease, transform 0.25s ease;
+  }
+  .case-index__num {
+    font-size: var(--t-xs);
+    font-weight: 600;
+    color: var(--c-accent-bright);
+  }
+  .case-index__title {
+    font-weight: 600;
+    color: var(--c-fg);
+  }
+  .case-index__item[aria-current='page'] {
+    border-color: var(--c-accent);
+    background: var(--c-bg-alt);
+  }
+  @media (hover: hover) {
+    .case-index__item:hover {
+      border-color: var(--c-accent-bright);
+      background: var(--c-bg-alt);
+      transform: translateY(-2px);
+    }
+  }
+  @media (max-width: 960px) {
+    .case-hero__grid,
+    .case-body__grid {
+      grid-template-columns: 1fr;
+    }
+    .case-index__list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 600px) {
+    .case-index__list {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

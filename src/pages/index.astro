@@ -1,0 +1,234 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import PosterLightbox from '../components/PosterLightbox.astro';
+import musashiHero from '../assets/art/musashi-hero.webp';
+import { site, projects, posters } from '../data/site';
+---
+<Base>
+  <!-- HERO: Dark Poster Editorial Composition (38.2% Typography / 61.8% Musashi Stage) -->
+  <section class="hero" aria-label="Introduction">
+    <div class="container">
+      <div class="hero__frame">
+        <span class="reg-mark reg-mark--tl" aria-hidden="true">+</span>
+        <span class="reg-mark reg-mark--tr" aria-hidden="true">+</span>
+        <span class="reg-mark reg-mark--bl" aria-hidden="true">+</span>
+        <span class="reg-mark reg-mark--br" aria-hidden="true">+</span>
+
+        <div class="hero__rail" aria-hidden="true">
+          <span>Graphic Design</span>
+          <span class="hero__rail-center">
+            <svg width="10" height="10" viewBox="0 0 12 12" fill="currentColor">
+              <path d="M6 0L7.2 4.8L12 6L7.2 7.2L6 12L4.8 7.2L0 6L4.8 4.8Z" />
+            </svg>
+            <span>UI / UX &amp; Interfaces</span>
+            <svg width="10" height="10" viewBox="0 0 12 12" fill="currentColor">
+              <path d="M6 0L7.2 4.8L12 6L7.2 7.2L6 12L4.8 7.2L0 6L4.8 4.8Z" />
+            </svg>
+          </span>
+          <span>Web &amp; 3D Workflows</span>
+        </div>
+
+        <div class="hero__grid">
+          <div class="hero__copy">
+            <h1 class="display-masthead" data-split="chars" data-intro>{site.name}</h1>
+            <p class="hero__statement" data-split="lines" data-intro data-delay="0.06">
+              Graphic &amp; Digital Designer crafting clear interfaces, editorial posters, and practical web tools.
+            </p>
+            <p class="hero__meta">
+              Combining visual composition and typography with hands-on software engineering across web interfaces, cybersecurity dashboards, and 3D scenes.
+            </p>
+            <div class="hero__actions" data-reveal="up" data-intro data-delay="0.12">
+              <a href="#work" class="btn-proof btn-proof--accent">
+                <span class="btn-proof__fill" aria-hidden="true"></span>
+                <span>Selected works</span>
+                <span class="btn-proof__arrow" aria-hidden="true">&#8595;</span>
+              </a>
+              <a href="#posters" class="btn-proof">
+                <span class="btn-proof__fill" aria-hidden="true"></span>
+                <span>Posters &amp; prints</span>
+                <span class="btn-proof__arrow" aria-hidden="true">&#8594;</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="hero__stage" data-reveal="scale" data-intro data-delay="0.1">
+            <div class="hero__backdrop" aria-hidden="true">
+              <span class="hero__kanji">創</span>
+              <span class="hero__orbital"></span>
+              <span class="hero__vertical-stamp tabular">PORTFOLIO // 26</span>
+            </div>
+            <div class="hero__figure">
+              <Image
+                src={musashiHero}
+                alt="Monochrome ink illustration of Miyamoto Musashi in prayer set against an obsidian field"
+                width={736}
+                height={798}
+                loading="eager"
+                fetchpriority="high"
+                data-critical
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SELECTED WORKS -->
+  <section id="work" class="works-section" aria-labelledby="worksHeading">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-head__title">
+          <h2 id="worksHeading" class="display-section" data-split="lines">Selected Works</h2>
+          <span class="section-stamp" aria-hidden="true">作品</span>
+        </div>
+        <p class="section-head__note" data-reveal="up">
+          Web interfaces, design guidelines, and technical tools built across UX research, security dashboards, and 3D scripting.
+        </p>
+      </div>
+
+      <ul class="work-list">
+        {projects.map((project, index) => (
+          <li class="work-row" data-reveal="up" data-delay={String((index % 3) * 0.05)}>
+            <a href={`/work/${project.slug}/`} class="work-row__link">
+              <div class="work-row__left">
+                <span class="work-row__index tabular">{String(index + 1).padStart(2, '0')}</span>
+                <div>
+                  <h3 class="work-row__title">{project.title}</h3>
+                  <p class="work-row__summary">{project.summary}</p>
+                </div>
+              </div>
+              <div class="work-row__right">
+                <figure class="work-row__thumb">
+                  <Image
+                    src={project.coverImage}
+                    alt=""
+                    width={320}
+                    height={200}
+                    loading="lazy"
+                  />
+                </figure>
+                <div class="work-row__meta">
+                  <span class="tabular">{project.year} / {project.category}</span>
+                  <span class="work-row__stack">{project.stack.slice(0, 4).join(', ')}</span>
+                </div>
+                <span class="work-row__arrow" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                    <path d="M3 13L13 3M13 3H5M13 3V11" stroke="currentColor" stroke-width="1.6" />
+                  </svg>
+                </span>
+              </div>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- POSTERS & PRINT -->
+  <section id="posters" class="posters-band" aria-labelledby="postersHeading">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-head__title">
+          <h2 id="postersHeading" class="display-section" data-split="lines">Posters &amp; Print</h2>
+          <span class="section-stamp" aria-hidden="true">印刷</span>
+        </div>
+        <p class="section-head__note" data-reveal="up">
+          Independent poster designs exploring display typography, visual contrast, and composition. Click any print to inspect full size.
+        </p>
+      </div>
+
+      <div class="ornament-rule" aria-hidden="true">
+        <span></span>
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
+          <path d="M8 0L9.5 6.5L16 8L9.5 9.5L8 16L6.5 9.5L0 8L6.5 6.5Z" />
+        </svg>
+        <span></span>
+      </div>
+
+      <div class="posters-grid">
+        {posters.map((poster, i) => (
+          <article class="poster-card" data-reveal="clip" data-delay={String(i * 0.06)}>
+            <button
+              type="button"
+              class="poster-card__trigger"
+              data-poster-index={String(i)}
+              aria-label={`Inspect poster: ${poster.title}`}
+            >
+              <figure class="poster-card__frame">
+                <Image
+                  src={poster.image}
+                  alt={poster.alt}
+                  width={990}
+                  height={1400}
+                  loading="lazy"
+                />
+                <span class="poster-card__hint" aria-hidden="true">View full print</span>
+              </figure>
+              <div class="poster-card__caption">
+                <h3 class="poster-card__title">{poster.title}</h3>
+                <p class="poster-card__meta">{poster.subtitle}</p>
+              </div>
+            </button>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT & CONTACT -->
+  <section id="contact" class="about-section" aria-labelledby="aboutHeading">
+    <div class="container about-grid">
+      <div class="about-left">
+        <div class="section-head__title">
+          <h2 id="aboutHeading" class="display-section" data-split="lines">About</h2>
+          <span class="section-stamp" aria-hidden="true">概要</span>
+        </div>
+
+        <div class="about-emblem" aria-hidden="true">
+          <svg viewBox="0 0 220 220" width="180" height="180" fill="none">
+            <circle cx="110" cy="110" r="96" stroke="currentColor" stroke-opacity="0.22" stroke-width="1" />
+            <circle cx="110" cy="110" r="68" stroke="#4c86c6" stroke-opacity="0.38" stroke-dasharray="4 4" stroke-width="1" />
+            <rect x="78" y="58" width="64" height="104" stroke="currentColor" stroke-opacity="0.26" stroke-width="1" />
+            <line x1="110" y1="6" x2="110" y2="214" stroke="#4c86c6" stroke-opacity="0.22" />
+            <line x1="6" y1="110" x2="214" y2="110" stroke="#4c86c6" stroke-opacity="0.22" />
+            <path d="M110 28L113 40L125 43L113 46L110 58L107 46L95 43L107 40Z" fill="#7cb3e6" fill-opacity="0.85" />
+            <text x="110" y="124" text-anchor="middle" fill="#ede5dc" fill-opacity="0.82" font-size="40" font-family="Newsreader, serif">創</text>
+          </svg>
+        </div>
+      </div>
+
+      <div>
+        <p class="about-bio" data-reveal="up">
+          I work at the intersection of graphic design, digital interfaces, and software engineering. Whether shaping a concert poster, redesigning an operations dashboard, or building structured 3D and web workflows, my goal stays simple: strong visual character paired with solid technical execution.
+        </p>
+
+        <div class="hero__actions" data-reveal="up" data-delay="0.08">
+          <a href={`mailto:${site.email}`} class="btn-proof btn-proof--accent">
+            <span class="btn-proof__fill" aria-hidden="true"></span>
+            <span>Email me</span>
+            <span class="btn-proof__arrow" aria-hidden="true">&#8599;</span>
+          </a>
+        </div>
+
+        <div class="disciplines" data-reveal="up" data-delay="0.14">
+          <div class="discipline">
+            <h3>Graphic &amp; Poster Design</h3>
+            <p>Editorial typography, visual identity, dark atmospheric print layouts, and bespoke graphic compositions.</p>
+          </div>
+          <div class="discipline">
+            <h3>UI / UX &amp; Web Interfaces</h3>
+            <p>Usability audits, responsive web apps, cybersecurity monitoring views, and clear design hierarchies.</p>
+          </div>
+          <div class="discipline">
+            <h3>Technical Prototyping &amp; 3D</h3>
+            <p>Frontend engineering, Python workflow scripting, and procedural 3D scene building in Blender EEVEE.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <PosterLightbox />
+</Base>

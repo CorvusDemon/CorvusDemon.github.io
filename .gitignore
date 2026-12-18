@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.astro/
+.shots/
+.agents/
+.env
+.env.*
+.DS_Store
+Thumbs.db
+DESIGN (1).md
+university-design-report.html
+*.zip
